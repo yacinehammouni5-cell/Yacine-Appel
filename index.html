@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Apple Store DZ</title>
+<style>
+body { font-family: Arial; text-align: center; background: #f4f4f4; }
+h1 { background: black; color: white; padding: 15px; }
+.product { background: white; width: 250px; margin: 15px; padding: 10px; display: inline-block; border-radius: 10px; box-shadow: 0 0 10px #ccc; }
+.product img { width: 100%; }
+button { background: black; color: white; padding: 8px; margin-top: 5px; border: none; cursor: pointer; }
+.modal { display: none; position: fixed; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); }
+.modal-content { background: white; padding: 20px; margin: 10% auto; width: 300px; }
+</style>
+</head>
+<body>
+
+<h1>Apple Store DZ</h1>
+
+<div id="products"></div>
+
+<!-- Order Modal -->
+<div id="orderModal" class="modal">
+  <div class="modal-content">
+    <h2>طلب المنتج</h2>
+    <input type="text" id="firstName" placeholder="الاسم"><br><br>
+    <input type="text" id="lastName" placeholder="اللقب"><br><br>
+    <input type="text" id="wilaya" placeholder="الولاية"><br><br>
+    <input type="text" id="phone" placeholder="رقم الهاتف"><br><br>
+    <select id="delivery">
+      <option value="home">توصيل للمنزل</option>
+      <option value="office">استلام من المكتب</option>
+    </select><br><br>
+    <button onclick="submitOrder()">تأكيد الطلب</button>
+    <button onclick="closeModal()">إلغاء</button>
+  </div>
+</div>
+
+<hr>
+<h2>لوحة الأدمين (Admin)</h2>
+<div id="stats"></div>
+<div id="orders"></div>
+
+<script>
+const products = [
+  {name: "iPhone 11", price: 80000, description: "شاشة 6.1 بوصة - كاميرا مزدوجة", image: "https://via.placeholder.com/200"},
+  {name: "iPhone 12", price: 95000, description: "شاشة OLED - تصميم حديث", image: "https://via.placeholder.com/200"},
+  {name: "iPhone 13", price: 110000, description: "بطارية محسنة - أداء قوي", image: "https://via.placeholder.com/200"},
+  {name: "iPhone 14", price: 130000, description: "كاميرا احترافية - أداء سريع", image: "https://via.placeholder.com/200"},
+  {name: "iPhone 15", price: 150000, description: "أحدث إصدار - USB-C", image: "https://via.placeholder.com/200"}
+];
+
+let selectedProduct = null;
+
+function loadProducts() {
+  const container = document.getElementById("products");
+  products.forEach((product, index) => {
+    container.innerHTML += `
+      <div class="product">
+        <img src="${product.image}">
+        <h3>${product.name}</h3>
+        <p>${product.description}</p>
+        <p><strong>${product.price} دج</strong></p>
+        <button onclick="openModal(${index})">اطلب الآن</button>
+      </div>
+    `;
+  });
+}
+
+function openModal(index) {
+  selectedProduct = products[index];
+  document.getElementById("orderModal").style.display = "block";
+}
+
+function closeModal() {
+  document.getElementById("orderModal").style.display = "none";
+}
+
+function submitOrder() {
+  const order = {
+    product: selectedProduct.name,
+    price: selectedProduct.price,
+    firstName: document.getElementById("firstName").value,
+    lastName: document.getElementById("lastName").value,
+    wilaya: document.getElementById("wilaya").value,
+    phone: document.getElementById("phone").value,
+    delivery: document.getElementById("delivery").value
+  };
+  let orders = JSON.parse(localStorage.getItem("orders")) || [];
+  orders.push(order);
+  localStorage.setItem("orders", JSON.stringify(orders));
+  alert("تم تسجيل الطلب بنجاح");
+  closeModal();
+  loadAdmin();
+}
+
+function loadAdmin() {
+  let orders = JSON.parse(localStorage.getItem("orders")) || [];
+  let totalMoney = 0;
+  orders.forEach(o => totalMoney += o.price);
+  document.getElementById("stats").innerHTML = `
+    <h3>عدد الطلبات: ${orders.length}</h3>
+    <h3>إجمالي الأرباح: ${totalMoney} دج</h3>
+  `;
+  const container = document.getElementById("orders");
+  container.innerHTML = "";
+  orders.forEach(o => {
+    container.innerHTML += `
+      <div class="product">
+        <p>المنتج: ${o.product}</p>
+        <p>الاسم: ${o.firstName} ${o.lastName}</p>
+        <p>الولاية: ${o.wilaya}</p>
+        <p>رقم الهاتف: ${o.phone}</p>
+        <p>السعر: ${o.price} دج</p>
+        <p>التوصيل: ${o.delivery}</p>
+      </div>
+    `;
+  });
+}
+
+loadProducts();
+loadAdmin();
+</script>
+
+</body>
+</html>
